@@ -1,0 +1,237 @@
+<UserControl x:Class="Intellisight.UI.TracerToolWindowControl"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vsshell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
+             Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}"
+             Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}">
+
+    <UserControl.Resources>
+        <!-- Mid-tone status colours that stay readable on both the light and dark themes. -->
+        <SolidColorBrush x:Key="ErrorBrush" Color="#E04F5F" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#E08A1E" />
+
+        <Style x:Key="SeverityText" TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="Error">
+                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="None" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="RowBackground" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}" />
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}" />
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="Error">
+                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource {x:Static vsshell:VsBrushes.HighlightKey}}" />
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static vsshell:VsBrushes.HighlightTextKey}}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Underline" Padding="10,5" Margin="0,0,2,0" Background="Transparent"
+                                BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                            <ContentPresenter ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Underline" Property="BorderBrush" Value="{DynamicResource {x:Static vsshell:VsBrushes.HighlightKey}}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Underline" Property="BorderBrush" Value="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Connection bar -->
+        <DockPanel Grid.Row="0" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="TimeRangeCombo" Width="130" Margin="0,0,6,0"
+                          ItemsSource="{Binding TimeRanges}" DisplayMemberPath="Label" SelectedValuePath="Hours"
+                          IsEnabled="{Binding IsConnected}"
+                          SelectionChanged="TimeRange_SelectionChanged"
+                          ToolTip="Time range analysed" />
+                <Button Content="Refresh" Padding="10,3" Margin="0,0,6,0" Click="Refresh_Click"
+                        IsEnabled="{Binding IsConnected}" />
+                <Button Content="Select resource..." Padding="10,3" Click="SelectResource_Click" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding ResourceName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding ResourceDetail}" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Status line -->
+        <DockPanel Grid.Row="1" Margin="0,6,0,6">
+            <ProgressBar DockPanel.Dock="Right" Width="90" Height="4" IsIndeterminate="{Binding IsBusy}" VerticalAlignment="Center">
+                <ProgressBar.Style>
+                    <Style TargetType="ProgressBar">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ProgressBar.Style>
+            </ProgressBar>
+            <TextBlock Text="{Binding Status}" Opacity="0.75" TextWrapping="Wrap" />
+        </DockPanel>
+
+        <!-- Headline numbers -->
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Tiles}" Margin="0,0,0,6">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border MinWidth="150" Margin="0,0,8,8" Padding="10,8" BorderThickness="1"
+                            BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Label}" Opacity="0.75" />
+                            <TextBlock Text="{Binding Value}" FontSize="20" FontWeight="SemiBold" Style="{StaticResource SeverityText}" />
+                            <TextBlock Text="{Binding Detail}" Opacity="0.75" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TabControl Grid.Row="3" Background="Transparent" BorderThickness="0" Padding="0,6,0,0">
+
+            <TabItem Header="{Binding ExceptionsHeader}">
+                <DataGrid x:Name="ExceptionsGrid" ItemsSource="{Binding Exceptions}" MouseDoubleClick="ExceptionsGrid_MouseDoubleClick"
+                          ToolTip="Double-click a row to go to the code">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Count" Binding="{Binding Count}" SortMemberPath="Issue.Count" Width="70" />
+                        <DataGridTextColumn Header="Users" Binding="{Binding Users}" SortMemberPath="Issue.AffectedUsers" Width="60" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="220" />
+                        <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*" MinWidth="200" />
+                        <DataGridTextColumn Header="Method" Binding="{Binding Method}" Width="260" />
+                        <DataGridTextColumn Header="Source" Binding="{Binding Location}" Width="150" />
+                        <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="180" />
+                        <DataGridTextColumn Header="Last seen" Binding="{Binding LastSeen}" SortMemberPath="Issue.LastSeen" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="{Binding OperationsHeader}">
+                <DataGrid ItemsSource="{Binding Operations}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Flag}" Width="90" />
+                        <DataGridTextColumn Header="Operation" Binding="{Binding Name}" Width="*" MinWidth="220" />
+                        <DataGridTextColumn Header="Requests" Binding="{Binding Count}" SortMemberPath="Stats.Count" Width="80" />
+                        <DataGridTextColumn Header="Failed" Binding="{Binding Failed}" SortMemberPath="Stats.FailedCount" Width="70" />
+                        <DataGridTextColumn Header="Failure rate" Binding="{Binding FailureRate}" SortMemberPath="Stats.FailureRatePercent" Width="90" />
+                        <DataGridTextColumn Header="Average" Binding="{Binding Avg}" SortMemberPath="Stats.AvgMs" Width="80" />
+                        <DataGridTextColumn Header="p50" Binding="{Binding P50}" SortMemberPath="Stats.P50Ms" Width="80" />
+                        <DataGridTextColumn Header="p95" Binding="{Binding P95}" SortMemberPath="Stats.P95Ms" Width="80" />
+                        <DataGridTextColumn Header="p99" Binding="{Binding P99}" SortMemberPath="Stats.P99Ms" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="{Binding DependenciesHeader}">
+                <DataGrid ItemsSource="{Binding Dependencies}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Flag}" Width="90" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="110" />
+                        <DataGridTextColumn Header="Target" Binding="{Binding Target}" Width="220" />
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" MinWidth="200" />
+                        <DataGridTextColumn Header="Calls" Binding="{Binding Count}" SortMemberPath="Stats.Count" Width="80" />
+                        <DataGridTextColumn Header="Failed" Binding="{Binding Failed}" SortMemberPath="Stats.FailedCount" Width="70" />
+                        <DataGridTextColumn Header="Failure rate" Binding="{Binding FailureRate}" SortMemberPath="Stats.FailureRatePercent" Width="90" />
+                        <DataGridTextColumn Header="Average" Binding="{Binding Avg}" SortMemberPath="Stats.AvgMs" Width="80" />
+                        <DataGridTextColumn Header="p95" Binding="{Binding P95}" SortMemberPath="Stats.P95Ms" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="{Binding AvailabilityHeader}">
+                <DataGrid ItemsSource="{Binding Availability}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Test" Binding="{Binding TestName}" Width="*" MinWidth="200" />
+                        <DataGridTextColumn Header="Location" Binding="{Binding Location}" Width="160" />
+                        <DataGridTextColumn Header="Availability" Binding="{Binding Availability}" SortMemberPath="Stats.AvailabilityPercent" Width="100" />
+                        <DataGridTextColumn Header="Runs" Binding="{Binding Total}" SortMemberPath="Stats.Total" Width="70" />
+                        <DataGridTextColumn Header="Failed" Binding="{Binding Failed}" SortMemberPath="Stats.Failed" Width="70" />
+                        <DataGridTextColumn Header="Average" Binding="{Binding Avg}" SortMemberPath="Stats.AvgMs" Width="80" />
+                        <DataGridTextColumn Header="Last failure" Binding="{Binding LastFailure}" SortMemberPath="Stats.LastFailure" Width="100" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="{Binding MetricsHeader}">
+                <DataGrid ItemsSource="{Binding Metrics}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="150" />
+                        <DataGridTextColumn Header="Metric" Binding="{Binding Name}" Width="*" MinWidth="220" />
+                        <DataGridTextColumn Header="Average" Binding="{Binding Avg}" SortMemberPath="Stats.Avg" Width="110" />
+                        <DataGridTextColumn Header="Minimum" Binding="{Binding Min}" SortMemberPath="Stats.Min" Width="110" />
+                        <DataGridTextColumn Header="Maximum" Binding="{Binding Max}" SortMemberPath="Stats.Max" Width="110" />
+                        <DataGridTextColumn Header="Samples" Binding="{Binding Samples}" SortMemberPath="Stats.Samples" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</UserControl>

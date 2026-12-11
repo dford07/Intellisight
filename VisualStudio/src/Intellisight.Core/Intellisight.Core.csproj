@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Intellisight.Core</RootNamespace>
+    <AssemblyName>Intellisight.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <ProjectGuid>{B1A4C0E2-6D3F-4A57-9E81-0C2F5A7B3D14}</ProjectGuid>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Intellisight.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 13.0.1 is the version Visual Studio 2022 17.0 ships; do not raise it above what VS loads. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+  </ItemGroup>
+
+</Project>

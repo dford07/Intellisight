@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>Intellisight.CodeLensProvider</RootNamespace>
+    <AssemblyName>Intellisight.CodeLens</AssemblyName>
+    <ProjectGuid>{E7C2A9B5-1F4D-4E63-8A0B-3D6E9F1C2B45}</ProjectGuid>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Visual Studio supplies these at run time; nothing from here is shipped in the VSIX. -->
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.0.32112.339" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.Composition" />
+  </ItemGroup>
+
+</Project>
