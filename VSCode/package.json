@@ -1,0 +1,108 @@
+{
+  "name": "intellisight",
+  "displayName": "Intellisight",
+  "description": "Highlights exceptions, slow requests, dependency failures and availability problems from Azure Application Insights directly in your C# code.",
+  "version": "1.0.0",
+  "publisher": "intellisight",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:csharp"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "intellisight.selectResource",
+        "title": "Intellisight: Select Application Insights Resource"
+      },
+      {
+        "command": "intellisight.refresh",
+        "title": "Intellisight: Refresh Telemetry"
+      },
+      {
+        "command": "intellisight.showDashboard",
+        "title": "Intellisight: Show Dashboard"
+      }
+    ],
+    "configuration": {
+      "title": "Intellisight",
+      "properties": {
+        "intellisight.tenantId": {
+          "type": "string",
+          "default": "",
+          "description": "Azure AD tenant ID. Leave empty for the default tenant."
+        },
+        "intellisight.timeRangeHours": {
+          "type": "number",
+          "default": 24,
+          "enum": [1, 6, 12, 24, 48, 72, 168],
+          "description": "How many hours of telemetry to query."
+        },
+        "intellisight.autoRefreshMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "Auto-refresh interval in minutes."
+        },
+        "intellisight.showCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show App Insights telemetry above C# methods."
+        },
+        "intellisight.showDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show telemetry issues in the Problems panel."
+        },
+        "intellisight.maxDiagnostics": {
+          "type": "number",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum number of issues shown in the Problems panel."
+        },
+        "intellisight.thresholds.slowRequestP95Ms": {
+          "type": "number",
+          "default": 1000,
+          "description": "P95 latency (ms) above which a request is flagged as slow."
+        },
+        "intellisight.thresholds.slowDependencyP95Ms": {
+          "type": "number",
+          "default": 1000,
+          "description": "P95 latency (ms) above which a dependency call is flagged as slow."
+        },
+        "intellisight.thresholds.failureRatePercent": {
+          "type": "number",
+          "default": 5,
+          "description": "Failure rate (%) above which an operation is flagged."
+        },
+        "intellisight.thresholds.availabilityPercent": {
+          "type": "number",
+          "default": 99,
+          "description": "Availability (%) below which a test is flagged."
+        },
+        "intellisight.thresholds.minimumSamples": {
+          "type": "number",
+          "default": 5,
+          "description": "Ignore operations with fewer calls than this."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
