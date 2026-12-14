@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { TelemetryStore } from "./store";
 import { IntellisightCodeLensProvider } from "./codeLens";
-import { IntellisightDiagnostics } from "./diagnostics";
+import { IntellisightDiagnostics, TelemetryDocumentProvider, TELEMETRY_URI_SCHEME } from "./diagnostics";
 import { DashboardPanel } from "./dashboard";
 
 let store: TelemetryStore;
@@ -11,11 +11,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
     const codeLens = new IntellisightCodeLensProvider(store);
     const diagnostics = new IntellisightDiagnostics(store);
+    const docProvider = new TelemetryDocumentProvider(store);
 
     context.subscriptions.push(
         store,
         codeLens,
         diagnostics,
+        docProvider,
+        vscode.workspace.registerTextDocumentContentProvider(TELEMETRY_URI_SCHEME, docProvider),
         vscode.languages.registerCodeLensProvider({ language: "csharp" }, codeLens),
         vscode.commands.registerCommand("intellisight.selectResource", () => store.selectResource()),
         vscode.commands.registerCommand("intellisight.refresh", () => store.refresh()),

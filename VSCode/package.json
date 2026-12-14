@@ -40,7 +40,15 @@
         "intellisight.timeRangeHours": {
           "type": "number",
           "default": 24,
-          "enum": [1, 6, 12, 24, 48, 72, 168],
+          "enum": [
+            1,
+            6,
+            12,
+            24,
+            48,
+            72,
+            168
+          ],
           "description": "How many hours of telemetry to query."
         },
         "intellisight.autoRefreshMinutes": {
@@ -103,6 +111,7 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.3.0"
   }
 }

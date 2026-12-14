@@ -256,6 +256,8 @@ export async function getSnapshot(resource: AppInsightsResource, timeRangeHours:
     if (tExceptions) {
         for (let i = 0; i < tExceptions.rows.length; i++) {
             const msg = str(tExceptions, i, "Message") || str(tExceptions, i, "InnerMessage");
+            const frames = parseFrames(str(tExceptions, i, "Frames"));
+            const primary = frames.find((f) => f.fileName && f.line > 0);
             exceptionsList.push({
                 problemId: str(tExceptions, i, "problemId"),
                 type: str(tExceptions, i, "type"),
@@ -266,10 +268,10 @@ export async function getSnapshot(resource: AppInsightsResource, timeRangeHours:
                 count: int(tExceptions, i, "Count"),
                 affectedUsers: int(tExceptions, i, "Users"),
                 lastSeen: str(tExceptions, i, "LastSeen") || null,
-                frames: parseFrames(str(tExceptions, i, "Frames")),
-                primaryMethodKey: null,
-                primaryFileName: null,
-                primaryLine: 0,
+                frames,
+                primaryMethodKey: primary?.method ?? null,
+                primaryFileName: primary?.fileName ?? null,
+                primaryLine: primary?.line ?? 0,
             });
         }
     }

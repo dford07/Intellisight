@@ -252,3 +252,6 @@
 /VSCode/node_modules/undici-types/webidl.d.ts
 /VSCode/node_modules/undici-types/websocket.d.ts
 /VSCode/node_modules/.package-lock.json
+/VSCode/node_modules
+node_modules
+/VSCode/out
